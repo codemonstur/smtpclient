@@ -12,8 +12,18 @@ import java.util.List;
 import static java.util.Collections.emptyList;
 import static java.util.stream.Collectors.toList;
 
+/**
+ * The {@code LookupMX} enum.
+ */
 public enum LookupMX {;
 
+    /**
+     * Returns the result of {@code lookupMailHosts}.
+     *
+     * @param email the email
+     * @return the result
+     * @throws NamingException if the operation fails
+     */
     public static List<MXRecord> lookupMailHosts(final InternetAddress email) throws NamingException {
         final var address = email.getAddress();
         final var domainName = extractDomain(address);
@@ -38,6 +48,12 @@ public enum LookupMX {;
         return records;
     }
 
+    /**
+     * Returns the result of {@code toMailServers}.
+     *
+     * @param records the records
+     * @return the result
+     */
     public static List<String> toMailServers(final List<MXRecord> records) {
         return records.stream().map(mxRecord -> mxRecord.hostname).collect(toList());
     }
@@ -85,6 +101,9 @@ public enum LookupMX {;
         }
     }
 
+    /**
+     * The {@code MXRecord} class.
+     */
     public static class MXRecord implements Comparable<MXRecord> {
         private final String hostname;
         private final Integer preference;
@@ -97,11 +116,22 @@ public enum LookupMX {;
             this.preference = preference;
         }
 
+        /**
+         * Compares this object with another object.
+         *
+         * @param o the o
+         * @return the result
+         */
         @Override
         public int compareTo(final MXRecord o) {
             return preference.compareTo(o.preference);
         }
 
+        /**
+         * Returns a string representation of this object.
+         *
+         * @return the result
+         */
         @Override
         public String toString() {
             return hostname;

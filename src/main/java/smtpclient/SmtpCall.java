@@ -24,8 +24,16 @@ import static javax.mail.Session.getInstance;
 import static smtpclient.LookupMX.lookupMailHosts;
 import static smtpclient.LookupMX.toMailServers;
 
+/**
+ * The {@code SmtpCall} class.
+ */
 public class SmtpCall implements SmtpCallHeaders, SmtpCallContent {
 
+    /**
+     * Returns the result of {@code newSmtpCall}.
+     *
+     * @return the result
+     */
     public static SmtpCall newSmtpCall() {
         return new SmtpCall();
     }
@@ -37,16 +45,34 @@ public class SmtpCall implements SmtpCallHeaders, SmtpCallContent {
     private String subject;
     private Multipart content;
 
+    /**
+     * Returns the result of {@code ehlo}.
+     *
+     * @param identity the identity
+     * @return the result
+     */
     public SmtpCallHeaders ehlo(final String identity) {
         // the identity is sent verbatim inside the EHLO command
         checkSafeForSmtpCommand(identity, "EHLO identity");
         this.identity = identity;
         return this;
     }
+    /**
+     * Returns the result of {@code mailserver}.
+     *
+     * @param server the server
+     * @return the result
+     */
     public SmtpCallHeaders mailserver(final String server) {
         this.mailServers.add(server);
         return this;
     }
+    /**
+     * Returns the result of {@code sender}.
+     *
+     * @param sender the sender
+     * @return the result
+     */
     public SmtpCallHeaders sender(final Address sender) {
         this.sender = sender;
         return this;
@@ -54,6 +80,10 @@ public class SmtpCall implements SmtpCallHeaders, SmtpCallContent {
 
     /**
      * The address is assumed to be a syntactically valid RFC822 address.
+     
+     * @param name the name
+     * @param emailAddress the email address
+     * @return the result
      */
     public SmtpCallHeaders sender(final String name, final String emailAddress) {
         try {
@@ -63,12 +93,22 @@ public class SmtpCall implements SmtpCallHeaders, SmtpCallContent {
         }
         return this;
     }
+    /**
+     * Returns the result of {@code recipient}.
+     *
+     * @param recipient the recipient
+     * @return the result
+     */
     public SmtpCallHeaders recipient(final InternetAddress recipient) {
         this.recipient = recipient;
         return this;
     }
     /**
      * The address is assumed to be a syntactically valid RFC822 address.
+     
+     * @param name the name
+     * @param emailAddress the email address
+     * @return the result
      */
     public SmtpCallHeaders recipient(final String name, final String emailAddress) {
         try {
@@ -78,23 +118,47 @@ public class SmtpCall implements SmtpCallHeaders, SmtpCallContent {
         }
         return this;
     }
+    /**
+     * Returns the result of {@code subject}.
+     *
+     * @param subject the subject
+     * @return the result
+     */
     public SmtpCallHeaders subject(final String subject) {
         this.subject = subject;
         return this;
     }
 
+    /**
+     * Returns the result of {@code useMultipartAlternative}.
+     *
+     * @return the result
+     */
     @Override
     public SmtpCallContent useMultipartAlternative() {
         this.content = new MimeMultipart("alternative");
         return this;
     }
 
+    /**
+     * Returns the result of {@code useMultipartMixed}.
+     *
+     * @return the result
+     */
     @Override
     public SmtpCallContent useMultipartMixed() {
         this.content = new MimeMultipart("mixed");
         return this;
     }
 
+    /**
+     * Returns the result of {@code addBodyText}.
+     *
+     * @param message the message
+     * @param charset the charset
+     * @return the result
+     * @throws MessagingException if the operation fails
+     */
     public SmtpCallContent addBodyText(final String message, final Charset charset) throws MessagingException {
         if (isNullOrEmpty(message)) return this;
         requireMultipart();
@@ -104,6 +168,14 @@ public class SmtpCall implements SmtpCallHeaders, SmtpCallContent {
         content.addBodyPart(textBodyPart);
         return this;
     }
+    /**
+     * Returns the result of {@code addBodyHtml}.
+     *
+     * @param message the message
+     * @param charset the charset
+     * @return the result
+     * @throws MessagingException if the operation fails
+     */
     public SmtpCallContent addBodyHtml(final String message, final Charset charset) throws MessagingException {
         if (isNullOrEmpty(message)) return this;
         requireMultipart();
@@ -113,6 +185,15 @@ public class SmtpCall implements SmtpCallHeaders, SmtpCallContent {
         content.addBodyPart(htmlBodyPart);
         return this;
     }
+    /**
+     * Returns the result of {@code addAttachment}.
+     *
+     * @param name the name
+     * @param type the type
+     * @param data the data
+     * @return the result
+     * @throws MessagingException if the operation fails
+     */
     public SmtpCallContent addAttachment(final String name, final String type, final byte[] data) throws MessagingException {
         requireMultipart();
 
@@ -131,6 +212,12 @@ public class SmtpCall implements SmtpCallHeaders, SmtpCallContent {
     }
 
 
+    /**
+     * Performs the {@code send} operation.
+     *
+     * @throws NamingException if the operation fails
+     * @throws IOException if the operation fails
+     */
     public void send() throws NamingException, IOException {
         if (recipient == null) throw new IllegalStateException("No recipient has been set");
         if (sender == null) throw new IllegalStateException("No sender has been set");
@@ -219,4 +306,10 @@ public class SmtpCall implements SmtpCallHeaders, SmtpCallContent {
         return value == null || value.isEmpty();
     }
 
+
+    /**
+     * Creates a new instance.
+     */
+    public SmtpCall() {
+    }
 }
