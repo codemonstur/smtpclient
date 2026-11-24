@@ -1,0 +1,10 @@
+1.2.0
+
+Fall back to A records when a domain has no MX record
+Handle null MX records as defined by RFC 7505
+Support domain literals and internationalized domain names
+Extract the domain after the last @ to support quoted local parts
+Added SMTP command injection checks for EHLO identities and envelope addresses
+Added connection, read and write timeouts and TLS server identity verification
+Use UTF-8 for sender and recipient names, subjects and attachments
+Added validation for missing sender, recipient, multipart content and mail servers
